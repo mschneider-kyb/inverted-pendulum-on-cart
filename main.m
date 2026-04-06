@@ -6,11 +6,28 @@ tf = 10;
 t_step = 0.01;
 tspan = t0:t_step:tf;
 
-y0 = [0; 0; 3; 0];
-u = 0;
+y0 = [0; 0; 2.8; 0];
+y_set = [0; 0; pi; 0];
 
-[t, y] = ode45(@(t, y) nonlinear_model(t, y, u, p), tspan, y0);
+% compute LQR gain
+[A, B, C, D] = get_linear_params(p);
+sys = ss(A, B, C, D);
+Q = diag([100, 1, 1000, 1]); % Bestrafe x-Abweichung mit 100, Winkel mit 1000
+R = 0.01;                    % Erlaube mehr Stellaufwand (u)
+[K,S,P] = lqr(sys,Q,R);
 
-plot(t, y(:, 1), t, y(:, 3)) % Plotten von Position (x) und Winkel (theta)
-legend('Wagenposition x', 'Pendelwinkel \theta')
-xlabel('Zeit [s]')
+% Check stability: Are all real parts of the poles negative?
+is_stable = all(real(P) < 0);
+
+% Print result to console
+fprintf('\n--- Stability Analysis ---\n');
+if is_stable
+    fprintf('System is STABLE. Max real part: %.4f\n', max(real(P)));
+else
+    fprintf('System is UNSTABLE! Max real part: %.4f\n', max(real(P)));
+end
+    
+
+[t, y] = ode45(@(t, y) closed_loop_dynamics(t, y, y_set, p, @controller_lqr, K), tspan, y0);
+
+plot_results(t, y, y_set);

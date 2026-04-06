@@ -1,7 +1,4 @@
-function [outputArg1,outputArg2] = linear_model(inputArg1,inputArg2)
-%LINEAR_MODEL Summary of this function goes here
-%   Detailed explanation goes here
-outputArg1 = inputArg1;
-outputArg2 = inputArg2;
+function dy = linear_model(t, y, u, A, B)
+    % States: y(1)=x, y(2)=x_dot, y(3)=theta, y(4)=theta_dot
+    dy = A*y + B*u;
 end
-
