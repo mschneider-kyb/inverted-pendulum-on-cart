@@ -33,10 +33,10 @@ plot_results(t, y, y_set);
 
 %% PD control
 % Note: These are starting values. You will need to tune them!
-pid_params.Kp_pos = -0.6;      % Move cart: negative because tilt left -> move right
-pid_params.Kd_pos = -0.4;
-pid_params.Kp_angle = 150.0;   % Stabilize pendulum: high gain for fast reaction
-pid_params.Kd_angle = 30.0;
+pid_params.Kp_pos = -0.2;      % Move cart: negative because tilt left -> move right
+pid_params.Kd_pos = -0.11;
+pid_params.Kp_angle = 800.0;   % Stabilize pendulum: high gain for fast reaction
+pid_params.Kd_angle = 50.0;
 
 % --- Simulation ---
 % Wrap the call to pass the pid_params struct as the 'K' argument
@@ -44,5 +44,5 @@ pid_params.Kd_angle = 30.0;
                 @controller_cascade_pd, pid_params), tspan, y0);
 
 %animate_pendulum(t, y, p);
-
+plot_results(t, y, y_set);
 interactive_simulation(t, y, p);

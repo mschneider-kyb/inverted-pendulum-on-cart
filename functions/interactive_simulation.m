@@ -42,10 +42,24 @@ function interactive_simulation(t, y, p)
         px = cx + p.L * sin(theta);
         py = -p.L * cos(theta);
         
+        % Update positions of graphical objects
         set(h_cart, 'Position', [cx - cart_w/2, -cart_h/2, cart_w, cart_h]);
         set(h_pole, 'XData', [cx, px], 'YData', [0, py]);
         set(h_mass, 'XData', px, 'YData', py);
         set(h_title, 'String', sprintf('Time: %.2f s | Angle: %.2f°', t(idx), rad2deg(theta)));
+        
+        % --- DYNAMIC CAMERA (Follow-Cam Logic) ---
+        % Define a fixed window size around the cart (e.g., 2 meters to each side)
+        cam_window = 2.0; 
+        
+        % Update axes limits to follow the cart position (cx)
+        % This ensures the pendulum remains large and visible
+        xlim([cx - cam_window, cx + cam_window]);
+        
+        % Keep vertical limits stable relative to the pendulum length
+        ylim([-p.L * 1.5, p.L * 1.5]);
+        
+        % Force update
         drawnow limitrate;
     end
 
