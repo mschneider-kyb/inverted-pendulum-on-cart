@@ -4,6 +4,7 @@
 *.slxc
 *.p
 *.m~
+resources/
 
 # Simulink Generate Code & Simulation Data
 slprj/
