@@ -25,4 +25,15 @@ function plot_comparison_wrapper(results_struct, y_set)
     
     % Link all X-axes so zooming in one plot zooms all
     linkaxes(findall(gcf, 'Type', 'axes'), 'x');
+
+    % save plot
+    targetFolder = fullfile(pwd, 'data', 'plots');
+    if ~exist(targetFolder, 'dir')
+        mkdir(targetFolder);
+    end
+
+    fileName = 'controller_comparison.png';
+    fullPath = fullfile(targetFolder, fileName);
+    exportgraphics(gcf, fullPath, 'Resolution', 300);
+    fprintf('Plot saved to: %s\n', fullPath);
 end
