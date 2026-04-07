@@ -1,4 +1,4 @@
-function u = controller_cascade_pdd(y, y_set, ctrl_params)
+function u = controller_cascade_pd(y, y_set, ctrl_params)
     % CONTROLLER_CASCADE_PD Implements a dual-loop control strategy.
     % y: Current state [x; x_dot; theta; theta_dot]
     % y_set: Desired state [x_set; 0; pi; 0]

@@ -1,4 +1,4 @@
-function dy = closed_loop_dynamics(t, y, y_set, p, ctrl_handle, ctrl_params)
+function dy = closed_loop_dynamics(y, y_set, p, ctrl_handle, ctrl_params)
 % CLOSED_LOOP_DYNAMICS Simulates the interaction between a controller and the plant.
 % This function acts as a wrapper for ODE solvers to evaluate the state
 % derivatives of a controlled system at each time step.
@@ -10,7 +10,7 @@ function dy = closed_loop_dynamics(t, y, y_set, p, ctrl_handle, ctrl_params)
     % 2. Evaluate the system's differential equations (the 'plant')
     % The 'model_handle' points to the nonlinear dynamics to represent
     % the real-world behavior of the system.
-    dy = nonlinear_model(t, y, u, p);
+    dy = nonlinear_model(y, u, p);
     
 end
 
