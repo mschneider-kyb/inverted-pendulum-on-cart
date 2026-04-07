@@ -1,14 +1,24 @@
-function animate_pendulum(t, y, p)
+function animate_pendulum(t, y, p, save_gif)
     % ANIMATE_PENDULUM Creates a real-time visual representation of the system.
     %   t: Time vector from ODE solver (s)
     %   y: State matrix [x, x_dot, theta, theta_dot]
     %   p: Struct containing physical parameters (L, M, m)
 
     % Initialize figure window
+    if nargin < 4, save_gif = false; end
     fig = figure('Name', 'Digital Twin: Inverted Pendulum', 'Color', 'w');
     hold on;
     axis equal;
     grid on;
+
+    % --- GIF Setup ---
+    if save_gif
+        targetFolder = fullfile(pwd, 'data', 'plots');
+        if ~exist(targetFolder, 'dir'), mkdir(targetFolder); end
+        gif_filename = fullfile(targetFolder, 'pendulum_animation.gif');
+       
+        frame_stride = 5; % Downsampling
+    end
     
     % Set axis limits based on cart travel and pole length
     % Ensure the view is wide enough to see the movement
@@ -59,9 +69,24 @@ function animate_pendulum(t, y, p)
         
         % Force immediate refresh of the figure
         drawnow limitrate;
+
+        % --- Get frame for GIF ---
+        if save_gif
+            frame = getframe(fig);
+            im = frame2im(frame);
+            [imind, cm] = rgb2ind(im, 256); 
+
+            % Write in file
+            if i == 1
+                imwrite(imind, cm, gif_filename, 'gif', 'Loopcount', inf, 'DelayTime', t(frame_stride+1)-t(1));
+            else
+                % Following iterations: append frame
+                imwrite(imind, cm, gif_filename, 'gif', 'WriteMode', 'append', 'DelayTime', t(i)-t(max(1,i-frame_stride)));
+            end
+        end
         
         % Synchronize animation speed with simulation time
-        if i < length(t)
+        if ~save_gif && i < length(t)
             pause(t(i+1) - t(i));
         end
     end

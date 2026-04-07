@@ -61,8 +61,17 @@ The comparison shows the trade-offs between control effort, settling time, and r
 
 ### System Animation
 
-*(Replace with your generated GIF)*
-![System Animation](functions/path_to_your_animation.gif)
+#### PD Control
+
+![PD Control Animation](data/plots/pendulum_animation_pd.gif)
+
+#### LQR Control
+
+![LQR Control Animation](data/plots/pendulum_animation_lqr.gif)
+
+#### MPC Control
+
+![MPC Control Animation](data/plots/pendulum_animation_mpc.gif)
 
 ## 📁 Repository Structure
 
