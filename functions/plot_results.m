@@ -1,40 +1,34 @@
-function plot_results(t, y, y_set)
-% PLOT_RESULTS Creates two subplots for cart position and pendulum angle.
-%   t     - Time vector from ODE solver
-%   y     - State matrix (nx4)
-%   y_set - Reference state vector (4x1)
+function plot_results(t, y, y_set, ax1, ax2)
+    % If ax1 and ax2 are not provided, create a new figure and subplots
+    if nargin < 4
+        figure('Name', 'System Performance', 'Color', 'w', 'Position', [100, 100, 800, 600]);
+        ax1 = subplot(2, 1, 1);
+        ax2 = subplot(2, 1, 2);
+    end
 
-    figure('Name', 'System Performance', 'Color', 'w', 'Position', [100, 100, 800, 600]);
-
-    % Subplot 1: Cart Position
-    subplot(2, 1, 1);
-    plot(t, y(:, 1), 'b', 'LineWidth', 1.5, 'DisplayName', 'Current x');
-    hold on;
-    line([t(1) t(end)], [y_set(1) y_set(1)], 'Color', 'k', 'LineStyle', '--', ...
+    % --- Subplot 1: Cart Position ---
+    plot(ax1, t, y(:, 1), 'b', 'LineWidth', 1.5, 'DisplayName', 'Current x');
+    hold(ax1, 'on');
+    line(ax1, [t(1) t(end)], [y_set(1) y_set(1)], 'Color', 'k', 'LineStyle', '--', ...
         'LineWidth', 1, 'DisplayName', 'Setpoint');
-    grid on;
-    ylabel('Position x [m]');
-    title('Cart Position Control');
-    legend('Location', 'best');
+    grid(ax1, 'on');
+    ylabel(ax1, 'Position x [m]');
+    title(ax1, 'Cart Position Control');
 
-    % Subplot 2: Pendulum Angle
-    subplot(2, 1, 2);
-    % We use the actual angle from the state vector
-    plot(t, y(:, 3), 'r', 'LineWidth', 1.5, 'DisplayName', 'Current \theta');
-    hold on;
-    line([t(1) t(end)], [y_set(3) y_set(3)], 'Color', 'k', 'LineStyle', '--', ...
+    % --- Subplot 2: Pendulum Angle ---
+    plot(ax2, t, y(:, 3), 'r', 'LineWidth', 1.5, 'DisplayName', 'Current \theta');
+    hold(ax2, 'on');
+    line(ax2, [t(1) t(end)], [y_set(3) y_set(3)], 'Color', 'k', 'LineStyle', '--', ...
         'LineWidth', 1, 'DisplayName', 'Setpoint');
     
-    % Optional: Visual helper for the pi-limit
     if y_set(3) > 3
-        ylim([0, 2*pi]); 
+        ylim(ax2, [0, 2*pi]); 
     else
-        ylim([-pi, pi]);
+        ylim(ax2, [-pi, pi]);
     end
     
-    grid on;
-    ylabel('Angle \theta [rad]');
-    xlabel('Time [s]');
-    title('Pendulum Angle Control');
-    legend('Location', 'best');
+    grid(ax2, 'on');
+    ylabel(ax2, 'Angle \theta [rad]');
+    xlabel(ax2, 'Time [s]');
+    title(ax2, 'Pendulum Angle Control');
 end

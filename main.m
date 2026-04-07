@@ -51,7 +51,7 @@ mpc_params.R        = 0.01;                 % Control weighting (scalar)
 [~, solver] = setup_mpc(p, mpc_params);
 
 % Simulation timing
-t_sim = t0:mpc_params.dt_mpc:tf;            % Time vector for the simulation
+t_mpc = t0:mpc_params.dt_mpc:tf;            % Time vector for the simulation
 
 % Initialization
 y_current = y0;                             % Start state in physical coordinates
@@ -59,7 +59,7 @@ results_y = [];                             % Buffer for state trajectory
 results_u = [];                             % Buffer for control inputs
 
 % --- Main Simulation Loop (Receding Horizon) ---
-for i = 1:length(t_sim)-1
+for i = 1:length(t_mpc)-1
     % 2. Transform physical state to error coordinates
     % The MPC is designed to drive the error 'z' to zero.
     z_current = y_current - mpc_params.y_ref;
@@ -71,8 +71,8 @@ for i = 1:length(t_sim)-1
     
     % 4. Simulate System Physics (Plant)
     % We apply u_mpc as a constant input over the interval [t_i, t_i+1] (Zero-Order Hold).
-    t_start = t_sim(i);
-    t_end   = t_sim(i+1);
+    t_start = t_mpc(i);
+    t_end   = t_mpc(i+1);
     
     % Use ode45 for high-precision simulation of the nonlinear plant
     [t_ode, y_ode] = ode45(@(t, y) nonlinear_model(y, u_mpc, p), [t_start, t_end], y_current);
@@ -90,5 +90,15 @@ end
 % Final data point addition
 results_y = [results_y; y_current'];
 
-plot_results(t, results_y, y_set);
-interactive_simulation(t, results_y, p);
+plot_results(t_mpc', results_y, y_set);
+interactive_simulation(t_mpc', results_y, p);
+
+%% plot all together
+
+% Collect all data
+results_all.lqr.t = t_lqr; results_all.lqr.y = y_lqr;
+results_all.pd.t  = t_pd;  results_all.pd.y  = y_pd;
+results_all.mpc.t = t_mpc'; results_all.mpc.y = results_y;
+
+% Call the wrapper
+plot_comparison_wrapper(results_all, y_set);
